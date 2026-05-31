@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>★ ONE SLOT MACHINE ★</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cabinet: #2A0A0E;
+    --cabinet-2: #3a1014;
+    --gold: #DAA520;
+    --gold-bright: #FFD700;
+    --bg: #0D0005;
+    --paper: #FDF6E3;
+    --emerald: #00C853;
+    --ruby: #C62828;
+    --panel: #1a060a;
+    --panel-2: #240810;
+    --grey: #4a3a3e;
+    --text-gold: #f0d27a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background:
+      radial-gradient(ellipse at 50% 0%, #1a0308 0%, var(--bg) 60%) fixed;
+    color: var(--text-gold);
+    font-family: 'Oswald', sans-serif;
+    min-height: 100%;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 16px 10px 60px;
+    min-height: 100vh;
+  }
+
+  #cabinet {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(180deg, var(--cabinet-2), var(--cabinet));
+    border: 4px solid var(--gold);
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 2px #000 inset,
+      0 0 40px rgba(218,165,32,0.25),
+      0 20px 60px rgba(0,0,0,0.8);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ===== Marquee ===== */
+  #marquee {
+    text-align: center;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 10px;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #38090f, #1a050a);
+    text-shadow: 0 0 8px var(--gold-bright), 0 0 20px rgba(255,215,0,0.5);
+    color: var(--gold-bright);
+    position: relative;
+    overflow: hidden;
+  }
+  #marquee::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,215,0,0.18), transparent);
+    animation: sweep 4s linear infinite;
+  }
+  @keyframes sweep { 0%{left:-60%} 100%{left:120%} }
+  #marquee .sub { display:block; font-size:11px; letter-spacing:5px; color:var(--gold); margin-top:2px; text-shadow:none; }
+
+  .panel {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .panel h3 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* ===== Top row: fuel / grid / charges ===== */
+  .row-main {
+    display: grid;
+    grid-template-columns: 90px 1fr 90px;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .side-col { display:flex; flex-direction:column; gap:10px; }
+
+  /* Fuel dial */
+  #fuelDial { width: 100%; }
+  .fuel-value { text-align:center; font-size:22px; font-weight:700; color:var(--gold-bright); text-shadow:0 0 6px rgba(255,215,0,0.6); }
+  .fuel-value small { font-size:11px; color:var(--gold); }
+
+  /* Charges */
+  #chargeGems { display:flex; justify-content:center; gap:8px; padding:4px 0; }
+  .gem {
+    width:22px; height:22px;
+    background:#16332a;
+    border:1px solid #0a1a14;
+    transform: rotate(45deg);
+    border-radius:4px;
+    transition: all .3s;
+    box-shadow: inset 0 0 4px #000;
+  }
+  .gem.lit {
+    background: radial-gradient(circle at 30% 30%, #6dffb0, var(--emerald));
+    box-shadow: 0 0 10px var(--emerald), 0 0 20px rgba(0,200,83,0.6), inset 0 0 4px #fff;
+  }
+
+  /* ===== Grid ===== */
+  .grid-wrap { display:flex; flex-direction:column; gap:8px; }
+  #grid {
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:6px;
+    background:#0a0205;
+    padding:8px;
+    border-radius:10px;
+    border:2px solid var(--gold);
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.9);
+    aspect-ratio: 1 / 1;
+  }
+  .cell {
+    background: radial-gradient(circle at 50% 35%, #2a0c12, #120307);
+    border:2px solid var(--gold);
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: clamp(26px, 9vw, 46px);
+    font-family:'Oswald',sans-serif;
+    color:#fff;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+    position:relative;
+    user-select:none;
+  }
+  .cell .sym {
+    transition: opacity .15s, transform .15s;
+    line-height:1;
+  }
+  .cell.spinning .sym { opacity:0.25; transform: translateY(-6px) scale(0.9); }
+  .cell.win {
+    animation: cellWin .6s ease-in-out;
+    border-color: var(--gold-bright);
+  }
+  @keyframes cellWin {
+    0%,100% { box-shadow: inset 0 3px 8px rgba(0,0,0,0.8); }
+    50% {
+      box-shadow: 0 0 18px var(--gold-bright), 0 0 30px rgba(255,215,0,0.8), inset 0 0 12px rgba(255,215,0,0.6);
+      background: radial-gradient(circle at 50% 35%, #5a3a0a, #2a1804);
+    }
+  }
+  .cell.jackpot { animation: jackpotFlash .5s ease-in-out 4; }
+  @keyframes jackpotFlash {
+    0%,100% { background: radial-gradient(circle at 50% 35%, #2a0c12, #120307); }
+    50% { background: var(--gold-bright); color:#000; box-shadow:0 0 30px var(--gold-bright); }
+  }
+
+  /* Paylines + paytable */
+  .legend-table { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #paylines { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; }
+  .pl-mini {
+    display:grid; grid-template-columns:repeat(3,6px); grid-template-rows:repeat(3,6px);
+    gap:2px;
+  }
+  .pl-mini i { width:6px; height:6px; background:#3a2510; border-radius:1px; }
+  .pl-mini i.on { background:var(--gold-bright); box-shadow:0 0 4px var(--gold-bright); }
+  #paytable { width:100%; border-collapse:collapse; font-size:11px; }
+  #paytable td { padding:1px 4px; border-bottom:1px solid rgba(218,165,32,0.18); }
+  #paytable td:first-child { font-size:15px; text-align:center; width:30px; }
+  #paytable td:last-child { text-align:right; color:var(--gold-bright); font-weight:600; }
+  #paytable tr.special td { color:#ff6ec7; }
+  #paytable tr.jp td { color:var(--gold-bright); text-shadow:0 0 6px var(--gold-bright); }
+
+  /* ===== Spark / spin / multibet row ===== */
+  .row-controls {
+    display:grid;
+    grid-template-columns: 90px 1fr 90px;
+    gap:10px;
+    align-items:center;
+  }
+  #sparkLeds { display:flex; justify-content:center; gap:7px; padding:6px 0; }
+  .led {
+    width:16px; height:16px; border-radius:50%;
+    background:#2a2418;
+    box-shadow: inset 0 0 3px #000;
+    transition: all .3s;
+  }
+  .led.lit {
+    background: radial-gradient(circle at 30% 30%, #fff6c0, var(--gold-bright));
+    box-shadow: 0 0 8px var(--gold-bright), 0 0 16px rgba(255,215,0,0.7);
+  }
+
+  #spinBtn {
+    width:110px; height:110px;
+    border-radius:50%;
+    margin:0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 38% 32%, #ff5a5a, var(--ruby) 60%, #7a1414);
+    border:5px solid var(--gold);
+    color:#fff;
+    font-size:24px; font-weight:700; letter-spacing:2px;
+    cursor:pointer;
+    box-shadow: 0 6px 0 #5a0c0c, 0 8px 18px rgba(0,0,0,0.6), inset 0 4px 8px rgba(255,255,255,0.25);
+    transition: transform .08s, box-shadow .2s, filter .2s;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  #spinBtn:hover:not(:disabled) {
+    filter: brightness(1.12);
+    box-shadow: 0 6px 0 #5a0c0c, 0 0 26px rgba(255,215,0,0.7), inset 0 4px 8px rgba(255,255,255,0.3);
+  }
+  #spinBtn:active:not(:disabled) { transform: translateY(5px); box-shadow:0 1px 0 #5a0c0c, inset 0 4px 8px rgba(0,0,0,0.3); }
+  #spinBtn:disabled {
+    background: radial-gradient(circle at 38% 32%, #5a5a5a, #2e2e2e);
+    border-color: var(--grey);
+    color:#888;
+    cursor:not-allowed;
+    box-shadow: 0 6px 0 #1a1a1a;
+  }
+
+  #freeSpinBtn {
+    display:none;
+    margin:6px auto 0;
+    padding:6px 12px;
+    background: linear-gradient(180deg, var(--emerald), #00913c);
+    border:2px solid var(--gold);
+    border-radius:8px;
+    color:#012;
+    font-weight:700;
+    letter-spacing:1px;
+    cursor:pointer;
+    font-family:'Oswald';
+    font-size:13px;
+  }
+  #freeSpinBtn:disabled { filter:grayscale(0.7) brightness(0.7); cursor:not-allowed; }
+
+  .multibet { display:flex; flex-direction:column; gap:5px; }
+  .mb-btn, .gear-seg, .buff-btn, .auto-btn {
+    font-family:'Oswald'; cursor:pointer;
+  }
+  .mb-btn {
+    padding:5px; border:1px solid var(--gold);
+    background:#240810; color:var(--text-gold);
+    border-radius:6px; font-weight:600; font-size:13px;
+    transition: all .15s;
+  }
+  .mb-btn.active {
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#2a0a0e; box-shadow:0 0 10px rgba(255,215,0,0.6);
+  }
+
+  /* ===== Autospin / gear / momentum row ===== */
+  .row-auto { display:grid; grid-template-columns:90px 1fr 90px; gap:10px; align-items:stretch; }
+  .auto-btn {
+    width:100%; padding:8px 4px;
+    border:2px solid var(--gold);
+    border-radius:8px;
+    background:#240810; color:var(--text-gold);
+    font-weight:700; letter-spacing:1px; font-size:12px;
+    transition: all .2s;
+  }
+  .auto-btn.on {
+    background: linear-gradient(180deg, var(--emerald), #00913c);
+    color:#012; box-shadow:0 0 14px rgba(0,200,83,0.7);
+    border-color: var(--gold-bright);
+  }
+  #gearLadder { display:flex; flex-direction:column; gap:4px; }
+  .gear-seg {
+    padding:4px; border:1px solid var(--grey); border-radius:5px;
+    background:#1a060a; color:#7a6a55; font-size:10px; letter-spacing:2px;
+    text-align:center; font-weight:600; transition: all .2s;
+  }
+  .gear-seg.active {
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#2a0a0e; border-color:var(--gold-bright);
+    box-shadow:0 0 10px rgba(255,215,0,0.6);
+  }
+  #momentumWrap { display:flex; flex-direction:column; gap:6px; justify-content:center; }
+  #momentumBar {
+    height:14px; background:#0a0205; border:1px solid var(--gold);
+    border-radius:8px; overflow:hidden;
+  }
+  #momentumFill {
+    height:100%; width:0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    box-shadow:0 0 8px var(--gold-bright);
+    transition: width .25s;
+  }
+  #momentumVal { text-align:center; font-size:12px; color:var(--gold-bright); }
+
+  /* ===== Buffs ===== */
+  #buffTray { min-height:30px; display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+  .buff-badge {
+    font-size:10px; padding:3px 7px; border-radius:12px;
+    font-weight:600; letter-spacing:1px;
+    border:1px solid #fff3; color:#fff;
+    display:flex; align-items:center; gap:4px;
+  }
+  .buff-badge .cnt { background:rgba(0,0,0,0.4); border-radius:8px; padding:0 5px; }
+  .buff-tray-empty { font-size:11px; color:#7a6a55; letter-spacing:1px; }
+
+  #buffShop { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+  .buff-btn {
+    padding:6px 2px; border:1px solid var(--gold); border-radius:6px;
+    background:#240810; color:var(--text-gold);
+    font-size:9px; font-weight:600; letter-spacing:0.5px;
+    text-align:center; line-height:1.2; transition:all .15s;
+  }
+  .buff-btn .cost { display:block; font-size:8px; color:var(--emerald); margin-top:2px; }
+  .buff-btn:hover:not(:disabled) { box-shadow:0 0 8px rgba(255,215,0,0.5); }
+  .buff-btn.active { background:linear-gradient(180deg,#3a6a2a,#1a3a14); border-color:var(--emerald); }
+  .buff-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+  /* Buff colors */
+  .b-WILDEYE { background:#6a3aff; }
+  .b-DOUBLE  { background:#ff8a00; }
+  .b-LURE    { background:#00b8d4; }
+  .b-CUSHION { background:#d40070; }
+  .b-OVERDRIVE { background:#c62828; }
+
+  /* ===== Event log ===== */
+  #log {
+    background:
+      repeating-linear-gradient(180deg, var(--paper), var(--paper) 18px, #f3ead0 18px, #f3ead0 19px);
+    color:#3a2a14;
+    font-family:'Share Tech Mono', monospace;
+    font-size:11px;
+    line-height:1.55;
+    border-radius:6px;
+    border:2px solid var(--gold);
+    padding:8px 10px;
+    height:200px;
+    overflow-y:auto;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.2);
+    white-space:pre-wrap;
+  }
+  #log .e { border-bottom:1px dashed rgba(58,42,20,0.25); padding:3px 0; }
+  #log .win { color:#0a6b1f; font-weight:bold; }
+  #log .jackpot { color:#b8002a; font-weight:bold; background:rgba(255,215,0,0.4); }
+  #log .bonus { color:#7a1aa0; font-weight:bold; }
+  #log .near { color:#9a6a00; }
+  #log .head { color:#1a1a1a; font-weight:bold; }
+
+  /* ===== Bonus overlay ===== */
+  #overlay {
+    position:fixed; inset:0;
+    background:rgba(13,0,5,0.92);
+    display:none; align-items:center; justify-content:center;
+    z-index:50; padding:20px;
+  }
+  #overlay.show { display:flex; }
+  #overlayBox {
+    width:100%; max-width:420px;
+    background: linear-gradient(180deg, #38090f, #1a050a);
+    border:4px solid var(--gold-bright);
+    border-radius:16px;
+    padding:22px;
+    text-align:center;
+    box-shadow:0 0 60px rgba(255,215,0,0.5);
+  }
+  #overlayBox h2 {
+    font-size:30px; color:var(--gold-bright);
+    text-shadow:0 0 14px var(--gold-bright);
+    letter-spacing:3px; margin-bottom:14px;
+    animation: pulse 0.8s infinite alternate;
+  }
+  @keyframes pulse { from{transform:scale(1)} to{transform:scale(1.05)} }
+  #bonusList { list-style:none; text-align:left; font-family:'Share Tech Mono'; }
+  #bonusList li {
+    padding:8px 12px; margin:6px 0;
+    background:#0a0205; border-radius:8px;
+    border-left:4px solid var(--gold);
+    font-size:14px; color:var(--gold-bright);
+    opacity:0; transform:translateX(-12px);
+    animation: slideIn .3s forwards;
+  }
+  @keyframes slideIn { to{opacity:1; transform:translateX(0)} }
+  #overlayClose {
+    margin-top:16px; padding:8px 20px;
+    background:var(--ruby); border:2px solid var(--gold);
+    color:#fff; border-radius:8px; font-family:'Oswald';
+    font-weight:700; cursor:pointer; display:none;
+  }
+</style>
+</head>
+<body>
+<div id="cabinet">
+
+  <div id="marquee">★ ONE SLOT MACHINE ★<span class="sub">PLAY UNTIL YOU FEEL SOMETHING</span></div>
+
+  <!-- Main row -->
+  <div class="row-main">
+    <div class="side-col">
+      <div class="panel" style="flex:1">
+        <h3>Fuel</h3>
+        <svg id="fuelDial" viewBox="0 0 100 70" aria-label="fuel dial"></svg>
+        <div class="fuel-value"><span id="fuelNum">20</span><small> / 50</small></div>
+      </div>
+    </div>
+
+    <div class="grid-wrap">
+      <div id="grid"></div>
+      <div class="panel">
+        <div class="legend-table">
+          <div>
+            <h3>Paylines</h3>
+            <div id="paylines"></div>
+          </div>
+          <div>
+            <h3>Paytable</h3>
+            <table id="paytable"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="panel" style="flex:1">
+        <h3>Charges</h3>
+        <div id="chargeGems"></div>
+        <h3 style="margin-top:8px">Buffs</h3>
+        <div id="buffTray"><span class="buff-tray-empty">none</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls row -->
+  <div class="row-controls">
+    <div class="panel">
+      <h3>Spark</h3>
+      <div id="sparkLeds"></div>
+    </div>
+    <div>
+      <button id="spinBtn">SPIN</button>
+      <button id="freeSpinBtn">FREE SPIN</button>
+    </div>
+    <div class="panel">
+      <h3>Bet</h3>
+      <div class="multibet" id="multibet"></div>
+    </div>
+  </div>
+
+  <!-- Auto / gear / momentum -->
+  <div class="row-auto">
+    <div class="panel" style="display:flex;flex-direction:column;justify-content:center">
+      <h3>Autospin</h3>
+      <button class="auto-btn" id="autoBtn">OFF</button>
+    </div>
+    <div class="panel">
+      <h3>Gear</h3>
+      <div id="gearLadder"></div>
+    </div>
+    <div class="panel" id="momentumWrap">
+      <h3>Momentum</h3>
+      <div id="momentumBar"><div id="momentumFill"></div></div>
+      <div id="momentumVal">0</div>
+    </div>
+  </div>
+
+  <!-- Buff shop -->
+  <div class="panel">
+    <h3>Buy Buff (1 Charge each)</h3>
+    <div id="buffShop"></div>
+  </div>
+
+  <!-- Log -->
+  <div class="panel">
+    <h3>Event Log</h3>
+    <div id="log"></div>
+  </div>
+
+</div>
+
+<div id="overlay">
+  <div id="overlayBox">
+    <h2>🎰 BONUS ROUND 🎰</h2>
+    <ul id="bonusList"></ul>
+    <button id="overlayClose">COLLECT</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============ SYMBOL DEFINITIONS ============ */
+const SYMBOLS = {
+  DIAMOND: { glyph:'◆',  weight:220, payout:1 },
+  SPADE:   { glyph:'♠',  weight:180, payout:1 },
+  DOLLAR:  { glyph:'$',  weight:150, payout:2 },
+  STAR:    { glyph:'★',  weight:100, payout:3 },
+  SEVEN:   { glyph:'7',  weight:70,  payout:9 },
+  WILD:    { glyph:'W',  weight:50,  payout:0, wild:true, mult:1 },
+  WILD2:   { glyph:'W²', weight:30,  payout:0, wild:true, mult:2 },
+  SCATTER: { glyph:'🎰', weight:50,  payout:0, scatter:true },
+  WILD69:  { glyph:'W⁶⁹',weight:2,   payout:0, wild:true, mult:69, jackpot:true },
+};
+const KEYS = Object.keys(SYMBOLS);
+
+const PAYLINES = [
+  [0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]
+];
+
+const BUFFS = {
+  WILDEYE:   { label:'WILD EYE', dur:5 },
+  DOUBLE:    { label:'DOUBLE',   dur:5 },
+  LURE:      { label:'LURE',     dur:6 },
+  CUSHION:   { label:'CUSHION',  dur:6 },
+  OVERDRIVE: { label:'OVERDRIVE',dur:6 },
+};
+
+const GEARS = [
+  { name:'NORMAL', interval:800 },
+  { name:'FAST',   interval:500 },
+  { name:'FASTER', interval:300 },
+  { name:'TURBO',  interval:150 },
+];
+
+/* ============ GAME STATE ============ */
+const S = {
+  fuel: 20,
+  fuelMax: 50,
+  spark: 0,
+  charges: 0,
+  chargesMax: 3,
+  multibet: 1,
+  betUp: 0,          // spins remaining of doubled-bet from bonus
+  betUpMult: 1,
+  streak: 0,
+  momentum: 0,
+  spinCount: 0,
+  grid: ['◆','♠','$','★','7','W','◆','$','★'],
+  autospin: false,
+  autoStreakSpins: 0, // spins since autospin started, for gear climb
+  gear: 0,
+  buffs: {},         // name -> spins remaining
+  spinning: false,
+  freeSpinReady: true,
+  inBonus: false,
+};
+
+/* ============ UTILITIES ============ */
+function rand(){ return Math.random(); }
+
+function buildWeights(){
+  const w = {};
+  for (const k of KEYS) w[k] = SYMBOLS[k].weight;
+  // LURE: scatter x4
+  if (S.buffs.LURE) w.SCATTER *= 4;
+  // Momentum boosts
+  if (S.momentum > 50){
+    w.STAR  = Math.round(w.STAR  * 1.2);
+    w.SEVEN = Math.round(w.SEVEN * 1.2);
+  }
+  if (S.momentum > 80){
+    w.WILD  = Math.round(w.WILD  * 1.2);
+    w.WILD2 = Math.round(w.WILD2 * 1.2);
+  }
+  return w;
+}
+
+function pickSymbol(weights){
+  let total = 0;
+  for (const k of KEYS) total += weights[k];
+  let r = rand() * total;
+  for (const k of KEYS){
+    r -= weights[k];
+    if (r < 0) return SYMBOLS[k].glyph;
+  }
+  return SYMBOLS.DIAMOND.glyph;
+}
+
+function symByGlyph(g){
+  for (const k of KEYS) if (SYMBOLS[k].glyph === g) return SYMBOLS[k];
+  return null;
+}
+function isWild(g){ const s=symByGlyph(g); return s && s.wild; }
+function isScatter(g){ const s=symByGlyph(g); return s && s.scatter; }
+
+/* ============ RENDERING ============ */
+const gridEl = document.getElementById('grid');
+const cells = [];
+function buildGrid(){
+  for (let i=0;i<9;i++){
+    const c = document.createElement('div');
+    c.className = 'cell';
+    const sp = document.createElement('span');
+    sp.className = 'sym';
+    sp.textContent = S.grid[i];
+    c.appendChild(sp);
+    gridEl.appendChild(c);
+    cells.push(c);
+  }
+}
+
+function renderGrid(){
+  for (let i=0;i<9;i++){
+    cells[i].querySelector('.sym').textContent = S.grid[i];
+  }
+}
+
+/* Fuel dial (speedometer arc 0-100% mapping fuel/max) */
+const fuelDial = document.getElementById('fuelDial');
+function buildFuelDial(){
+  // arc from 180deg(left) to 0deg(right), radius 40, center (50,55)
+  const cx=50, cy=55, r=38;
+  function pt(angDeg){
+    const a = angDeg * Math.PI/180;
+    return [cx + r*Math.cos(a), cy - r*Math.sin(a)];
+  }
+  const [sx,sy]=pt(180), [ex,ey]=pt(0);
+  let svg = '';
+  // background track
+  svg += `<path d="M ${sx} ${sy} A ${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#1a060a" stroke-width="8" stroke-linecap="round"/>`;
+  // gold arc (filled portion) - placeholder, updated dynamically
+  svg += `<path id="fuelArc" d="" fill="none" stroke="url(#fg)" stroke-width="8" stroke-linecap="round"/>`;
+  // ticks
+  for (let p=0;p<=100;p+=10){
+    const ang = 180 - (p/100)*180;
+    const [ix,iy]=pt(ang); const a=ang*Math.PI/180;
+    const ox = cx + (r+6)*Math.cos(a), oy = cy - (r+6)*Math.sin(a);
+    svg += `<line x1="${ix}" y1="${iy}" x2="${ox}" y2="${oy}" stroke="#DAA520" stroke-width="1"/>`;
+  }
+  // needle
+  svg += `<line id="fuelNeedle" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r+4}" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="4" fill="#FFD700"/>`;
+  svg = `<defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DAA520"/><stop offset="1" stop-color="#FFD700"/></linearGradient></defs>` + svg;
+  fuelDial.innerHTML = svg;
+}
+function updateFuelDial(){
+  const cx=50, cy=55, r=38;
+  const frac = Math.max(0, Math.min(1, S.fuel / S.fuelMax));
+  const ang = 180 - frac*180;
+  const a = ang*Math.PI/180;
+  // arc path
+  const sa=180*Math.PI/180;
+  const sx = cx + r*Math.cos(sa), sy = cy - r*Math.sin(sa);
+  const ex = cx + r*Math.cos(a), ey = cy - r*Math.sin(a);
+  const large = frac>0.5?0:0; // <=180deg always 0
+  const arc = document.getElementById('fuelArc');
+  if (frac<=0.001){ arc.setAttribute('d',''); }
+  else arc.setAttribute('d', `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`);
+  // needle
+  const needle = document.getElementById('fuelNeedle');
+  const nx = cx + (r-4)*Math.cos(a), ny = cy - (r-4)*Math.sin(a);
+  needle.setAttribute('x2', nx); needle.setAttribute('y2', ny);
+  document.getElementById('fuelNum').textContent = Math.round(S.fuel);
+}
+
+/* Spark LEDs */
+const sparkEl = document.getElementById('sparkLeds');
+function buildSpark(){ for(let i=0;i<3;i++){ const d=document.createElement('div'); d.className='led'; sparkEl.appendChild(d);} }
+function updateSpark(){ [...sparkEl.children].forEach((d,i)=> d.classList.toggle('lit', i < S.spark)); }
+
+/* Charge gems */
+const gemsEl = document.getElementById('chargeGems');
+function buildGems(){ for(let i=0;i<3;i++){ const d=document.createElement('div'); d.className='gem'; gemsEl.appendChild(d);} }
+function updateGems(){ [...gemsEl.children].forEach((d,i)=> d.classList.toggle('lit', i < S.charges)); }
+
+/* Paylines mini diagrams */
+function buildPaylines(){
+  const wrap = document.getElementById('paylines');
+  PAYLINES.forEach(line=>{
+    const m = document.createElement('div'); m.className='pl-mini';
+    for (let i=0;i<9;i++){ const cell=document.createElement('i'); if(line.includes(i)) cell.classList.add('on'); m.appendChild(cell); }
+    wrap.appendChild(m);
+  });
+}
+
+/* Paytable */
+function buildPaytable(){
+  const t = document.getElementById('paytable');
+  const rows = [
+    ['◆','×1'],['♠','×1'],['$','×2'],['★','×3'],['7','×9'],
+    ['W','wild'],['W²','wild ×2','special'],['🎰','3 = BONUS','special'],['W⁶⁹','×69 JACKPOT','jp'],
+  ];
+  t.innerHTML = rows.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+
+/* Multibet */
+function buildMultibet(){
+  const wrap = document.getElementById('multibet');
+  [1,2,3,5].forEach(v=>{
+    const b=document.createElement('button'); b.className='mb-btn'; b.textContent=v+'×';
+    b.dataset.bet=v;
+    b.onclick=()=>{ if(S.spinning) return; S.multibet=v; updateMultibet(); refreshControls(); };
+    wrap.appendChild(b);
+  });
+  updateMultibet();
+}
+function updateMultibet(){
+  [...document.querySelectorAll('.mb-btn')].forEach(b=> b.classList.toggle('active', +b.dataset.bet===S.multibet));
+}
+
+/* Gear ladder */
+function buildGears(){
+  const wrap = document.getElementById('gearLadder');
+  GEARS.forEach((g,i)=>{ const d=document.createElement('div'); d.className='gear-seg'; d.textContent=g.name; d.dataset.g=i; wrap.appendChild(d); });
+  updateGears();
+}
+function updateGears(){
+  [...document.querySelectorAll('.gear-seg')].forEach(d=> d.classList.toggle('active', S.autospin && +d.dataset.g===S.gear));
+}
+
+/* Momentum */
+function updateMomentum(){
+  S.momentum = Math.max(0, Math.min(100, S.momentum));
+  document.getElementById('momentumFill').style.width = S.momentum + '%';
+  document.getElementById('momentumVal').textContent = Math.round(S.momentum);
+}
+
+/* Buff tray */
+function updateBuffTray(){
+  const tray = document.getElementById('buffTray');
+  const active = Object.keys(S.buffs);
+  if (!active.length){ tray.innerHTML='<span class="buff-tray-empty">none</span>'; return; }
+  tray.innerHTML = active.map(k=>
+    `<span class="buff-badge b-${k}">${BUFFS[k].label}<span class="cnt">${S.buffs[k]}</span></span>`
+  ).join('');
+}
+
+/* Buff shop */
+function buildBuffShop(){
+  const shop = document.getElementById('buffShop');
+  Object.keys(BUFFS).forEach(k=>{
+    const b=document.createElement('button');
+    b.className='buff-btn'; b.dataset.buff=k;
+    b.innerHTML = `${BUFFS[k].label}<span class="cost">1 ◉</span>`;
+    b.onclick=()=> buyBuff(k);
+    shop.appendChild(b);
+  });
+  updateBuffShop();
+}
+function updateBuffShop(){
+  [...document.querySelectorAll('.buff-btn')].forEach(b=>{
+    const k=b.dataset.buff;
+    const owned = !!S.buffs[k];
+    b.classList.toggle('active', owned);
+    b.disabled = S.charges<1 || owned;
+  });
+}
+
+function refreshControls(){
+  const cost = S.multibet * S.betUpMult;
+  const broke = S.fuel < cost;
+  const spinBtn = document.getElementById('spinBtn');
+  spinBtn.disabled = S.spinning || broke || S.inBonus;
+  const fs = document.getElementById('freeSpinBtn');
+  fs.style.display = (broke && !S.inBonus) ? 'block' : 'none';
+  fs.disabled = !S.freeSpinReady;
+  fs.textContent = S.freeSpinReady ? 'FREE SPIN' : 'COOLDOWN…';
+  if (broke && S.autospin){ stopAutospin('out of fuel'); }
+  updateBuffShop();
+}
+
+/* ============ EVENT LOG ============ */
+const logEl = document.getElementById('log');
+function log(html, cls){
+  const e = document.createElement('div');
+  e.className = 'e' + (cls?(' '+cls):'');
+  e.innerHTML = html;
+  logEl.insertBefore(e, logEl.firstChild);
+  while (logEl.children.length > 60) logEl.removeChild(logEl.lastChild);
+}
+
+/* ============ WIN EVALUATION ============ */
+// Resolve which concrete symbol a line of 3 forms (after wild substitution). Returns
+// { win:bool, symbol, mult, jackpot } where symbol is the non-wild matched glyph.
+function evalLine(a,b,c){
+  const glyphs=[a,b,c];
+  if (glyphs.some(isScatter)) return {win:false};
+  const wilds = glyphs.filter(isWild);
+  const nonWild = glyphs.filter(g=>!isWild(g));
+  let baseGlyph;
+  if (nonWild.length===0){
+    baseGlyph = '◆'; // all wild -> treat as lowest paying base for safety (rare)
+  } else {
+    // all non-wilds must be identical
+    if (!nonWild.every(g=>g===nonWild[0])) return {win:false};
+    baseGlyph = nonWild[0];
+  }
+  // line multiplier from wilds
+  let mult = 1, jackpot=false;
+  wilds.forEach(w=>{ const s=symByGlyph(w); if(s.mult>mult||s.mult>1){ mult = Math.max(mult, s.mult);} if(s.jackpot) jackpot=true; });
+  // if multiple wild tiers, take highest mult (W69 dominates)
+  const base = symByGlyph(baseGlyph);
+  return { win:true, symbol:baseGlyph, base, mult, jackpot };
+}
+
+// near hit: 2 matching + 1 different (no win), among non-scatter
+function lineNearHit(a,b,c){
+  const g=[a,b,c];
+  if (g.some(isScatter)) return false;
+  // map wilds out: count concrete matches
+  const counts={};
+  g.forEach(x=>{ if(!isWild(x)) counts[x]=(counts[x]||0)+1; });
+  // a near hit = exactly two of same concrete symbol and not a win
+  return Object.values(counts).some(v=>v===2);
+}
+
+/* ============ SPIN LOGIC ============ */
+function generateGrid(){
+  const weights = buildWeights();
+  const g = [];
+  for (let i=0;i<9;i++) g.push(pickSymbol(weights));
+  // WILD EYE: 30% chance to replace a random non-wild non-scatter cell with W
+  if (S.buffs.WILDEYE && rand()<0.30){
+    const candidates = g.map((x,i)=>i).filter(i=>!isWild(g[i])&&!isScatter(g[i]));
+    if (candidates.length){ const idx = candidates[Math.floor(rand()*candidates.length)]; g[idx]='W'; }
+  }
+  return g;
+}
+
+function doSpin(isFree){
+  if (S.spinning || S.inBonus) return;
+  const cost = S.multibet * S.betUpMult;
+  if (!isFree && S.fuel < cost){ refreshControls(); return; }
+
+  S.spinning = true;
+  refreshControls();
+  document.getElementById('spinBtn').disabled = true;
+
+  const fuelBefore = Math.round(S.fuel);
+  if (!isFree) S.fuel -= cost;
+
+  S.spinCount++;
+  const newGrid = generateGrid();
+
+  // reel animation timing based on streak
+  let dur = 600;
+  if (S.streak>=10) dur=100;
+  else if (S.streak>=6) dur=200;
+  else if (S.streak>=3) dur=350;
+
+  // animate: fade cells out, swap, fade in
+  cells.forEach(c=>{ c.classList.add('spinning'); c.classList.remove('win','jackpot'); });
+
+  setTimeout(()=>{
+    S.grid = newGrid;
+    renderGrid();
+    cells.forEach(c=> c.classList.remove('spinning'));
+    resolveSpin(fuelBefore, cost, isFree);
+  }, dur);
+}
+
+function resolveSpin(fuelBefore, cost, isFree){
+  const g = S.grid;
+  let totalWin = 0;
+  const winCells = new Set();
+  const winMsgs = [];
+  let jackpotHit = false;
+
+  // payline evaluation
+  PAYLINES.forEach((line, li)=>{
+    const r = evalLine(g[line[0]], g[line[1]], g[line[2]]);
+    if (r.win){
+      let pay = r.base.payout * S.multibet * S.betUpMult * r.mult;
+      if (S.buffs.DOUBLE) pay *= 2;
+      if (pay>0){
+        totalWin += pay;
+        line.forEach(i=>winCells.add(i));
+        if (r.jackpot){
+          jackpotHit = true;
+          winMsgs.push(`<span class="jackpot">⚡ W⁶⁹ JACKPOT on LINE ${li} → +${pay} FUEL ⚡</span>`);
+        } else {
+          let m = `${r.symbol}${r.symbol}${r.symbol} on LINE ${li} → +${pay} FUEL`;
+          if (r.mult>1) m += ` (wild ×${r.mult})`;
+          if (S.buffs.DOUBLE) m += ` | DOUBLE active`;
+          winMsgs.push(`<span class="win">${m}</span>`);
+        }
+      }
+    }
+  });
+
+  // scatter count
+  const scatterCount = g.filter(isScatter).length;
+
+  // "any match" LDW: 5+ same symbol (wild counts toward any) -> +1 fuel
+  let ldw = false;
+  {
+    // count concrete symbols, wilds add to every group
+    const concrete = {};
+    let wildCount = 0;
+    g.forEach(x=>{ if(isScatter(x)) return; if(isWild(x)) wildCount++; else concrete[x]=(concrete[x]||0)+1; });
+    for (const k in concrete){
+      if (concrete[k] + wildCount >= 5){ ldw = true; break; }
+    }
+    if (wildCount>=5) ldw = true;
+  }
+
+  // near hit detection (any payline)
+  let nearHit = false, nearMsg='';
+  for (let li=0; li<PAYLINES.length; li++){
+    const line = PAYLINES[li];
+    const rr = evalLine(g[line[0]],g[line[1]],g[line[2]]);
+    if (!rr.win && lineNearHit(g[line[0]],g[line[1]],g[line[2]])){
+      nearHit = true;
+      nearMsg = `NEAR HIT — ${g[line[0]]}${g[line[1]]}${g[line[2]]} on line ${li}, so close...`;
+      break;
+    }
+  }
+
+  const won = totalWin > 0;
+
+  // apply win fuel
+  if (won){ S.fuel = Math.min(S.fuelMax, S.fuel + totalWin); }
+
+  // LDW bonus fuel
+  if (ldw){ S.fuel = Math.min(S.fuelMax, S.fuel + 1); }
+
+  // ===== streak / momentum =====
+  if (won){
+    if (S.buffs.OVERDRIVE) S.streak += 2; else S.streak += 1;
+    S.momentum += 15 + S.streak*2;
+  } else {
+    const cushionedNear = nearHit && S.buffs.CUSHION;
+    if (S.buffs.OVERDRIVE){ /* never resets */ }
+    else if (cushionedNear){ /* cushion keeps streak */ }
+    else { S.streak = 0; }
+    S.momentum -= 8;
+  }
+  updateMomentum();
+
+  // ===== spark / charge =====
+  S.spark += 1;
+  let chargeGranted = false;
+  if (S.spark >= 3){ S.spark = 0; if (S.charges < S.chargesMax){ S.charges++; chargeGranted=true; } }
+
+  // ===== decrement buffs =====
+  for (const k in S.buffs){ S.buffs[k]--; if (S.buffs[k]<=0) delete S.buffs[k]; }
+
+  // ===== bet-up countdown =====
+  if (S.betUp>0){ S.betUp--; if (S.betUp<=0){ S.betUpMult=1; } }
+
+  // ===== highlight win cells =====
+  winCells.forEach(i=>{
+    cells[i].classList.add(jackpotHit && winCells.has(i) ? 'jackpot' : 'win');
+  });
+  if (jackpotHit){ winCells.forEach(i=> cells[i].classList.add('jackpot')); }
+
+  // ===== LOG =====
+  const fuelAfter = Math.round(S.fuel);
+  let head = `SPIN #${S.spinCount} | BET ${S.multibet*S.betUpMult}× | FUEL ${fuelBefore}→${fuelAfter}`;
+  if (isFree) head = `FREE SPIN | FUEL ${fuelBefore}→${fuelAfter}`;
+  const rowGrid = `  ${g[0]} ${g[1]} ${g[2]}  |  ${g[3]} ${g[4]} ${g[5]}  |  ${g[6]} ${g[7]} ${g[8]}`;
+  let body = `<span class="head">${head}</span>\n${rowGrid}`;
+  if (winMsgs.length){ body += `\n  ` + winMsgs.join('\n  '); }
+  if (ldw && !won){ body += `\n  <span class="win">★ BIG ENERGY! 5+ matching → +1 FUEL ★</span>`; }
+  else if (ldw){ body += `\n  <span class="win">★ Combo bonus → +1 FUEL ★</span>`; }
+  if (nearHit && !won){ body += `\n  <span class="near">${nearMsg}${S.buffs.CUSHION?' (CUSHION held your streak)':''}</span>`; }
+  if (!won && !ldw && !nearHit){ body += `\n  no win — keep going, you're due!`; }
+  const sparkDots = '●'.repeat(S.spark) + '○'.repeat(3-S.spark);
+  body += `\n  SPARK ${sparkDots}${chargeGranted?' → ⚡ CHARGE EARNED!':''}`;
+  body += `\n  STREAK: ${S.streak} | MOMENTUM: ${Math.round(S.momentum)}`;
+  log(body, jackpotHit?'jackpot':(won?'win':''));
+
+  if (jackpotHit){
+    log(`<span class="jackpot">█████ W⁶⁹ JACKPOT █████ THE MACHINE LOVES YOU █████</span>`, 'jackpot');
+  }
+
+  // ===== UI refresh =====
+  updateFuelDial(); updateSpark(); updateGems(); updateBuffTray(); updateBuffShop();
+
+  // ===== scatter bonus =====
+  if (scatterCount >= 3){
+    S.spinning = false;
+    triggerBonus(scatterCount);
+    return;
+  }
+
+  S.spinning = false;
+  refreshControls();
+}
+
+/* ============ BUFFS ============ */
+function buyBuff(k){
+  if (S.charges < 1 || S.buffs[k] || S.spinning) return;
+  S.charges--;
+  S.buffs[k] = BUFFS[k].dur;
+  log(`<span class="bonus">▸ BUFF ACTIVATED: ${BUFFS[k].label} (${BUFFS[k].dur} spins) — 1 CHARGE spent</span>`);
+  updateGems(); updateBuffTray(); updateBuffShop(); refreshControls();
+}
+
+/* ============ BONUS ROUND ============ */
+function triggerBonus(scatterCount){
+  S.inBonus = true;
+  if (S.autospin) document.getElementById('autoBtn').classList.remove('on');
+  refreshControls();
+  log(`<span class="bonus">🎰🎰🎰 BONUS ROUND TRIGGERED! (${scatterCount} scatters)</span>`, 'bonus');
+
+  const overlay = document.getElementById('overlay');
+  const list = document.getElementById('bonusList');
+  const closeBtn = document.getElementById('overlayClose');
+  list.innerHTML = '';
+  closeBtn.style.display='none';
+  overlay.classList.add('show');
+
+  let queue = 3;
+  let n = 0;
+  const awards = [];
+
+  function award(){
+    if (queue <= 0){ finishBonus(awards, closeBtn, overlay, list); return; }
+    queue--; n++;
+    const r = rand();
+    let txt;
+    if (r < 0.40){ S.charges = Math.min(S.chargesMax, S.charges+1); txt = '+1 CHARGE'; }
+    else if (r < 0.60){ S.momentum = Math.min(100, S.momentum+20); txt = '+20 MOMENTUM'; }
+    else if (r < 0.80){ S.fuel = Math.min(S.fuelMax, S.fuel+5); txt = '+5 FUEL'; }
+    else if (r < 0.90){
+      const nm = Math.min(5, S.multibet*2);
+      S.betUpMult = nm/S.multibet; S.betUp = 3;
+      txt = `BET-UP → ${nm}× for 3 spins`;
+    }
+    else { queue += 1; txt = 'RETRIGGER! +1 bonus spin'; }
+    awards.push(txt);
+    const li = document.createElement('li');
+    li.textContent = `Spin ${n}: ${txt}`;
+    list.appendChild(li);
+    updateFuelDial(); updateGems(); updateMomentum();
+    setTimeout(award, 900);
+  }
+  setTimeout(award, 500);
+}
+
+function finishBonus(awards, closeBtn, overlay, list){
+  awards.forEach((a,i)=> log(`<span class="bonus">  Bonus Spin ${i+1}: ${a}</span>`, 'bonus'));
+  log(`<span class="bonus">BONUS COMPLETE</span>`, 'bonus');
+  const done = document.createElement('li');
+  done.textContent = 'BONUS COMPLETE';
+  done.style.borderLeftColor = 'var(--emerald)';
+  list.appendChild(done);
+  closeBtn.style.display='inline-block';
+  closeBtn.onclick = ()=>{
+    overlay.classList.remove('show');
+    S.inBonus = false;
+    updateGems(); updateBuffTray(); updateBuffShop();
+    refreshControls();
+  };
+}
+
+/* ============ AUTOSPIN ============ */
+let autoTimer = null;
+function startAutospin(){
+  if (S.autospin) return;
+  S.autospin = true;
+  S.autoStreakSpins = 0;
+  S.gear = 0;
+  document.getElementById('autoBtn').classList.add('on');
+  document.getElementById('autoBtn').textContent = 'ON';
+  updateGears();
+  scheduleAuto();
+}
+function stopAutospin(reason){
+  if (!S.autospin) return;
+  S.autospin = false;
+  S.gear = 0;
+  if (autoTimer){ clearTimeout(autoTimer); autoTimer=null; }
+  document.getElementById('autoBtn').classList.remove('on');
+  document.getElementById('autoBtn').textContent = 'OFF';
+  updateGears();
+  if (reason) log(`<span class="head">▸ AUTOSPIN STOPPED (${reason})</span>`);
+}
+function scheduleAuto(){
+  if (!S.autospin) return;
+  const interval = GEARS[S.gear].interval;
+  autoTimer = setTimeout(()=>{
+    if (!S.autospin) return;
+    const cost = S.multibet*S.betUpMult;
+    if (S.fuel < cost || S.inBonus){
+      if (S.fuel < cost) stopAutospin('out of fuel');
+      return;
+    }
+    runAutoSpin();
+  }, interval);
+}
+function runAutoSpin(){
+  // wait until any current spin animation done
+  if (S.spinning){ autoTimer=setTimeout(runAutoSpin, 50); return; }
+  doSpin(false);
+  S.autoStreakSpins++;
+  // climb gear every 4 spins
+  if (S.autoStreakSpins % 4 === 0 && S.gear < GEARS.length-1){
+    S.gear++;
+    updateGears();
+    log(`<span class="head">▸ GEAR UP → ${GEARS[S.gear].name}</span>`);
+  }
+  // schedule next after this spin resolves
+  const dur = (S.streak>=10?100:S.streak>=6?200:S.streak>=3?350:600);
+  autoTimer = setTimeout(()=>{ scheduleAuto(); }, dur + 30);
+}
+
+/* ============ MOMENTUM IDLE DECAY ============ */
+setInterval(()=>{
+  if (S.spinning || S.autospin || S.inBonus) return;
+  if (S.momentum > 0){ S.momentum = Math.max(0, S.momentum - 3); updateMomentum(); }
+}, 1000);
+
+/* ============ FREE SPIN ============ */
+function useFreeSpin(){
+  if (!S.freeSpinReady || S.inBonus) return;
+  S.fuel = Math.min(S.fuelMax, S.fuel + 1);
+  log(`<span class="head">▸ FREE SPIN claimed → +1 FUEL (10s cooldown)</span>`);
+  updateFuelDial();
+  S.freeSpinReady = false;
+  refreshControls();
+  setTimeout(()=>{ S.freeSpinReady = true; refreshControls(); }, 10000);
+}
+
+/* ============ WIRE UP ============ */
+document.getElementById('spinBtn').onclick = ()=>{ if(S.autospin) stopAutospin('manual spin'); doSpin(false); };
+document.getElementById('freeSpinBtn').onclick = useFreeSpin;
+document.getElementById('autoBtn').onclick = ()=>{ if (S.autospin) stopAutospin('toggled off'); else startAutospin(); };
+
+/* ============ INIT ============ */
+buildGrid();
+buildFuelDial();
+buildSpark();
+buildGems();
+buildPaylines();
+buildPaytable();
+buildMultibet();
+buildGears();
+buildBuffShop();
+renderGrid();
+updateFuelDial();
+updateSpark();
+updateGems();
+updateMomentum();
+updateBuffTray();
+refreshControls();
+log(`<span class="head">Welcome to ONE SLOT MACHINE. You start with 20 FUEL.</span>`);
+log(`<span class="head">Tip: keep spinning. Something good is always one spin away.</span>`);
+</script>
+</body>
+</html>
